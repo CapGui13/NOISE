@@ -13,18 +13,18 @@ Détecteur de bruit pour les tournois de bridge, pensé pour Safari sur un iPhon
 - **dB(A) estimés en option (V4.2)** : case « Afficher les dB(A) estimés » activée par défaut, désactivable et mémorisée sur chaque appareil. Affichage purement informatif, aucune incidence sur le seuil et les alertes en indice /100.
 - Conversion expérimentale issue de trois paires de moyennes sur 20 secondes : (39,0 ; 62,4), (49,8 ; 71,6), (58,2 ; 80,7). Régression : dB(A) estimés ≈ 25,095 + 0,9484 × indice NOISE. Avertissement quand la valeur sort de la plage testée 39–58,2/100.
 - La section « Comparer NOISE avec NIOSH » présente également le niveau estimé sur les mêmes 20 secondes pour le comparer au LAeq NIOSH. **Cela n'ajoute pas de pondération A** au signal du microphone ; la valeur en direct est une approximation instantanée et ne doit pas être interprétée comme un LAeq mesuré.
-- **Moteur expérimental V5** : branche secondaire du microphone, avec filtre temporel de pondération A (trois sections biquad) et intégration d'énergie sur la totalité de 20 secondes, dans un `AudioWorklet` (sans enregistrement ni envoi des échantillons). La branche historique de NOISE reste inchangée et pilote seule les alertes.
+- **Moteur expérimental V6** : branche secondaire du microphone, avec filtre temporel de pondération A (trois sections biquad) et intégration d'énergie sur la totalité de 20 secondes, dans un `AudioWorklet` (sans enregistrement ni envoi des échantillons). La branche historique de NOISE reste inchangée et pilote seule les alertes.
 - **Repli iPhone/Safari** : le nouveau moteur est facultatif et son échec de chargement ou de traitement ne coupe ni le micro ni la surveillance historique.
-- **Étalonnage du moteur A** : les nouvelles mesures NIOSH sur 20 s peuvent mémoriser aussi une valeur numérique A en **dBFS(A)**. Après au moins trois nouveaux couples valides, l'interface affiche des **dB(A) estimés** par correction médiane propre au microphone. Les mesures anciennes sans dBFS(A) ne peuvent pas étalonner ce nouveau moteur.
+- **Étalonnage du moteur A** : les nouvelles mesures NIOSH sur 20 s peuvent mémoriser aussi une valeur numérique A en **dBFS(A)**. Après au moins trois nouveaux couples synchronisés couvrant au moins 15 dB dans les deux échelles et une dispersion des corrections de 4 dB au maximum, l’interface affiche des **dB(A) estimés** par correction médiane propre au microphone, dans la plage mesurée uniquement. Les mesures anciennes, même avec dBFS(A), sont conservées mais ne peuvent pas étalonner le moteur V6 car leurs fenêtres A et brute n’étaient pas garanties synchrones. Les réglages effectifs du microphone sont affichés lorsqu’ils sont communiqués par Safari ; un traitement actif (AGC, réduction du bruit, annulation d’écho) exclut l’estimation acoustique. Le profil de calibration reste exclusivement local.
 - **Attention** : la pondération A ne transforme pas les dBFS(A) en niveau acoustique. Un iPhone et son navigateur ne constituent pas un sonomètre conforme IEC ; il faut tester le résultat avec du bruit de conversation et différents niveaux sonores.
 - Réglages conservés localement. Aucun son n'est enregistré ni envoyé.
 
-## Tester la nouvelle mesure pondérée A — V5
+## Tester la mesure pondérée A — V6
 1. Ouvrir NOISE sur l'iPhone habituel, puis appuyer sur **Démarrer**.
-2. Vérifier que la section **Mesure pondérée A · V5** affiche « Filtre A actif ». Si elle affiche « indisponible », les alertes historiques continuent de fonctionner.
+2. Vérifier que la section **Mesure pondérée A · V6** affiche « Filtre A actif ». Si elle affiche « indisponible », les alertes historiques continuent de fonctionner.
 3. Avec un deuxième iPhone équipé de NIOSH Sound Level Meter, mesurer trois ambiances sonores différentes avec la même séquence de **20 secondes**.
 4. Dans la section NOISE / NIOSH, appuyer sur **Mesurer 20 s**. Une fois la mesure achevée, saisir le LAeq de NIOSH et enregistrer. Chaque couple doit inclure la valeur « Pondération A (20 s) » ; sinon le moteur A n'était pas prêt ou le relevé a été interrompu.
-5. Après trois couples comparables, NOISE propose une estimation des dB(A) dérivée de la médiane des différences NIOSH − dBFS(A), sur le téléphone utilisé. Vérifier la dispersion et comparer aux voix humaines ; cela ne constitue pas une calibration professionnelle.
+5. Après trois couples synchronisés, couvrant une plage suffisante (par exemple 50–55, 60–65 et 70–75 dB(A)), NOISE propose une estimation des dB(A) dérivée de la médiane des différences NIOSH − dBFS(A), sur le téléphone utilisé. Vérifier la dispersion et comparer aux voix humaines ; cela ne constitue pas une calibration professionnelle.
 
 La conversion historique (basée sur trois paires avant V5) est conservée en affichage indépendant. Les seuils de déclenchement d'alarme restent exclusivement sur l'indice relatif /100.
 
@@ -53,9 +53,16 @@ Important : la moyenne énergétique de NOISE porte sur son signal brut *non pon
 - « Arrêter » annule aussi le test sonore, y compris pendant une demande d'autorisation micro. Un délai d'attente de 15 secondes évite de bloquer toute l'interface si Safari ne répond pas.
 - La mesure est un **indice relatif 0–100**, et NON des décibels acoustiques (dB SPL). L'ancienne échelle plafonnait artificiellement à environ 80 ; le seuil conservé est converti automatiquement lors du premier lancement V4 pour maintenir un déclenchement voisin.
 - Une alarme dont la génération échoue n'est plus comptabilisée ; un nouvel essai est autorisé 5 secondes après l'échec.
-- Vingt-quatre tests de régression (moteur historique + pondération A) s'exécutent automatiquement via GitHub Actions (`node --test tests/noise.test.cjs tests/a-weighting.test.cjs`).
+- Trente-trois tests de régression (moteur historique + pondération A) s'exécutent automatiquement via GitHub Actions (`node --test tests/noise.test.cjs tests/a-weighting.test.cjs`).
 
 **Important :** iOS peut interrompre la capture du micro quand l'écran est verrouillé ou quand l'application n'est plus visible. À la reprise, toucher **Démarrer**. Le niveau mesuré n'est pas un sonomètre étalonné.
+
+## Robustesse et confidentialité — V6
+- Lorsque le moteur A est disponible, mesure brute et A portent sur exactement les mêmes 20 secondes de samples AudioWorklet. La fenêtre doit aussi correspondre suffisamment à l'horloge réelle (19,5 à 21 secondes). Interruption, changement de canal, résultat tardif, micro suspendu ou fenêtre non vérifiée invalides : aucun relevé n'est enregistré. Le fallback historique sans AudioWorklet reste une approximation par échantillonnage, affichée comme telle.
+- Hystérésis historique de 3 points et pause réglable entre alarmes conservées. Les pauses de surveillance et audio suspendu réinitialisent la temporisation : aucun bip ne doit être déclenché pour un dépassement non observé. Les bips et leur réverbération sont exclus de la mesure de référence et du calibrage.
+- Le seuil historique, sa valeur par défaut et les réglages enregistrés ne changent pas. Les estimations dB restent informatives et ne remplacent pas la logique d'alarme.
+- À la demande du microphone, NOISE sollicite la désactivation d'AGC, suppression du bruit et annulation d'écho ; ces contraintes ne garantissent pas l'application sur Safari. La page affiche les réglages effectifs ou « non communiqué ». Les références ne sont jamais envoyées ; le processeur transmet uniquement des niveaux numériques agrégés, sans audio. Le flux synthétique de test ne sollicite jamais le microphone physique.
+- Safari sur iPhone ancien reste à vérifier physiquement : autorisation micro, état du filtre, volume réel du bip, mesure NIOSH et comportement écran verrouillé. L'exécution du worklet et la précision numérique en navigateur de test ne constituent pas une validation acoustique.
 
 ## Publication
 GitHub → Settings → Pages → Build and deployment : **Deploy from a branch** → **main** / **(root)**.
