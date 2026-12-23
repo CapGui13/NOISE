@@ -22,7 +22,7 @@ h1{font-size:32px;letter-spacing:-1px;margin:0}.sub{color:var(--muted);font-size
 .privacy{font-size:11px;text-align:right;color:#a4c2d2;white-space:nowrap;line-height:1.6}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:21px;padding:21px;margin-bottom:15px;box-shadow:0 10px 25px #050c1744}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px}.head h2{margin:0;font-size:18px}.mini{font-size:12px;color:var(--muted)}
-.live{text-align:center;padding:10px 0 0}.big{font-size:clamp(65px,18vw,92px);font-weight:800;letter-spacing:-3px;line-height:1.1;font-variant-numeric:tabular-nums;margin:7px 0}.suffix{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:5px}
+.live{text-align:center;padding:10px 0 0}.big{font-size:clamp(50px,14vw,82px);font-weight:800;letter-spacing:-3px;line-height:1.1;font-variant-numeric:tabular-nums;margin:7px 0}.suffix{font-size:14px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:5px}
 .track{background:#334960;border-radius:50px;height:18px;position:relative;overflow:hidden;margin:18px 0 5px}
 .fill{width:0;height:100%;background:var(--good);transition:width .17s linear,background-color .17s}
 .marker{position:absolute;top:0;bottom:0;width:3px;background:white;box-shadow:0 0 0 1px #061927;border-radius:4px;left:55%}
@@ -35,7 +35,7 @@ button{cursor:pointer;border:0;border-radius:12px;padding:13px 12px;min-height:4
 button.secondary{background:#36516a;color:#f4f8ff}button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffdb84;outline-offset:3px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 6px}
-.stat{background:#263c51;border-radius:11px;text-align:center;padding:12px 5px}.stat b{font-size:22px;display:block;font-variant-numeric:tabular-nums}.stat span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.stat{background:#263c51;border-radius:11px;text-align:center;padding:12px 5px}.stat b{font-size:clamp(13px,3.8vw,22px);overflow-wrap:anywhere;display:block;font-variant-numeric:tabular-nums}.stat span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
 canvas{width:100%;height:120px;display:block;border-radius:10px;background:#102235;margin-top:13px}
 .chartnote{font-size:12px;color:var(--muted);line-height:1.55;margin:9px 0 0}
 .control{margin-top:21px}.controlline{display:flex;justify-content:space-between;gap:14px;align-items:baseline}.control label{font-size:14px}.control output{font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap;font-size:14px}
@@ -61,20 +61,19 @@ details{margin-top:8px}summary{font-weight:700;cursor:pointer;padding:5px 0}deta
 .reference-input{width:100%;margin-top:7px;border:1px solid #60748a;background:#2a4258;border-radius:11px;color:#fff;padding:12px;font:inherit;font-size:18px}
 .reference-history{margin-top:13px;padding:10px 12px;background:#102235;border-radius:11px;color:#c4d3e2;white-space:pre-line;font-size:13px;line-height:1.75;font-variant-numeric:tabular-nums}
 .footer{font-size:12px;line-height:1.6;color:#97afc3;margin-top:15px}
-@media(max-width:360px){.card{padding:16px}.privacy{font-size:10px}h1{font-size:29px}.actions button{font-size:14px;padding:10px}.big{font-size:65px}}
+@media(max-width:360px){.card{padding:16px}.privacy{font-size:10px}h1{font-size:29px}.actions button{font-size:14px;padding:10px}.big{font-size:49px}}
 </style>
 </head>
 <body><main>
 <header><div><h1>🤫 Chut !</h1><div class="sub">NOISE · L'arbitre du bruit</div></div><div class="privacy">🔒 Traitement local<br>Aucun son enregistré</div></header>
 <section class="card">
 <div class="head"><h2>Surveillance de la salle</h2><span class="mini" id="micLabel">Micro inactif</span></div>
-<div class="live"><div class="mini">Indice sonore relatif · pas des décibels</div><div class="big"><span id="level">—</span><span class="suffix">/ 100</span></div>
-<label for="showEstimatedDb" class="estimated-switch"><input type="checkbox" id="showEstimatedDb" checked> Afficher les dB(A) estimés</label>
-<div class="estimated-panel" id="estimatedPanel"><div class="estimated-number">≈ <span id="estimatedDb" style="font-size:inherit;color:inherit">—</span> <span>dB(A) estimés</span></div>
-<div class="estimated-note" id="estimatedNote">Calibration expérimentale sur 3 moyennes de 20 s, non certifiée. Le niveau instantané n'est pas un LAeq.</div></div>
+<div class="live"><div class="mini" id="levelTitle">Niveau sonore numérique</div><div class="big"><span id="level">—</span><span class="suffix" id="levelUnit">dBFS</span></div>
+<label for="showEstimatedDb" class="estimated-switch"><input type="checkbox" id="showEstimatedDb" checked> Afficher le niveau acoustique étalonné</label>
+<div class="estimated-panel" id="estimatedPanel"><div class="estimated-note" id="estimatedNote">Étalonnage NIOSH nécessaire pour afficher des dB(A) estimés.</div></div><div class="help" id="alarmBasis"></div>
 </div>
-<div class="track" aria-label="Niveau sonore relatif et seuil"><div id="bar" class="fill"></div><div id="marker" class="marker"></div></div>
-<div class="scale"><span>Silence</span><span id="markerText">Seuil : 55</span><span>Fort</span></div>
+<div class="track" aria-label="Niveau sonore et seuil en décibels"><div id="bar" class="fill"></div><div id="marker" class="marker"></div></div>
+<div class="scale"><span id="scaleMin">−75</span><span id="markerText">Seuil : −33,75 dBFS</span><span id="scaleMax">0</span></div>
 <div id="state" class="state">Surveillance arrêtée</div>
 <div id="explain" class="explain">Démarre la surveillance et autorise le microphone.</div>
 <div class="actions"><button id="start">▶ Démarrer</button><button id="stop" class="secondary" disabled>■ Arrêter</button></div>
@@ -83,11 +82,11 @@ details{margin-top:8px}summary{font-weight:700;cursor:pointer;padding:5px 0}deta
 <section class="card">
 <div class="head"><h2>Historique du bruit</h2><span class="mini">60 dernières secondes</span></div>
 <canvas id="history" width="600" height="144" aria-label="Historique du bruit et seuil"></canvas>
-<p class="chartnote">Courbe turquoise : bruit mesuré. Ligne pointillée : seuil choisi. L'échelle 0–100 reste <strong>relative</strong> et pilote seule les alertes, quel que soit l'affichage des dB(A) estimés.</p>
+<div class="scale" aria-label="Plage verticale de l’historique"><span id="historyMax">Haut : 0 dBFS</span><span id="historyMid">Milieu : −37,5</span><span id="historyMin">Bas : −75</span></div><p class="chartnote"><span id="chartNote">Courbe turquoise : niveau en décibels. Ligne pointillée : seuil de même unité, s’il est disponible.</span></p>
 </section>
 <section class="card" id="weightedSection">
-<div class="head"><h2>Mesure pondérée A · V6</h2><span class="mini">Expérimental</span></div>
-<p class="help">Second moteur en parallèle : pondération fréquentielle A et calcul continu. Il ne commande <strong>jamais</strong> les alertes. Si Safari ne le prend pas en charge, NOISE utilise toujours son moteur habituel.</p>
+<div class="head"><h2>Mesure pondérée A · V6.1</h2><span class="mini">Expérimental</span></div>
+<p class="help">Pondération fréquentielle A et calcul continu. Après étalonnage, tu peux choisir un seuil acoustique. Sinon le seuil numérique historique reste actif.</p>
 <div class="weighted-grid">
 <div class="weighted-stat"><b id="weightedLevel">—</b><span>Niveau numérique pondéré A · dBFS(A)</span></div>
 <div class="weighted-stat"><b id="weightedEstimate">—</b><span>dB(A) estimés · après étalonnage NIOSH</span></div>
@@ -101,7 +100,7 @@ details{margin-top:8px}summary{font-weight:700;cursor:pointer;padding:5px 0}deta
 <div class="head"><h2>Comparer NOISE avec NIOSH</h2><span class="mini">Mesure sur 20 s</span></div>
 <p class="help">Place les deux iPhone côte à côte, micros dégagés. Lance une mesure de 20 s dans NIOSH (LAeq, pondération A), puis celle-ci presque simultanément. Garde le même son et le même volume pendant les deux mesures.</p>
 <div class="actions" style="margin-top:15px"><button id="measureStart" class="secondary" disabled>⏱ Mesurer 20 s</button><button id="measureCancel" class="secondary" disabled>Annuler la mesure</button></div>
-<div class="reference-value"><span id="measureValue">—</span><span class="suffix">/ 100</span></div><p class="help" id="measureEstimate" style="text-align:center">Estimation historique : —</p>
+<div class="reference-value"><span id="measureValue">—</span><span class="suffix" id="measureUnit">dBFS</span></div><p class="help" id="measureEstimate" style="text-align:center">Niveau acoustique étalonné : —</p>
 <p class="help" id="measureWeighted" style="text-align:center">Nouvelle mesure pondérée A : —</p>
 <div class="reference-meter" aria-label="Progression de la mesure"><div id="measureProgress"></div></div>
 <p class="help" id="measureStatus" role="status" aria-live="polite">Appuie d'abord sur Démarrer pour activer le microphone.</p>
@@ -109,11 +108,11 @@ details{margin-top:8px}summary{font-weight:700;cursor:pointer;padding:5px 0}deta
 <div class="actions" style="margin-top:10px"><button id="saveReference" class="secondary" disabled>Enregistrer ce relevé</button><button id="clearReferences" class="secondary">Effacer les relevés</button></div>
 <div id="referenceHistory" class="reference-history" aria-live="polite">Aucune mesure enregistrée.</div>
 <div class="actions" style="margin-top:10px"><button id="copyReferences" class="secondary" disabled>📋 Copier les relevés</button></div>
-<p class="help">Pendant ces 20 secondes, NOISE suspend les bips pour ne pas fausser le relevé. La correspondance expérimentale repose sur 3 mesures de 20 s : 39,0 → 62,4 ; 49,8 → 71,6 ; 58,2 → 80,7 dB(A). Elle n'est pas un étalonnage acoustique. Les couples NOISE / NIOSH restent uniquement sur cet appareil.</p>
+<p class="help">Pendant ces 20 secondes, NOISE suspend les bips pour ne pas fausser le relevé. La correspondance acoustique nécessite trois mesures synchronisées valides couvrant au moins 15 dB. Les couples NOISE / NIOSH restent uniquement sur cet appareil.</p>
 </section>
 <section class="card">
 <h2 style="margin:0">Régler le déclenchement</h2>
-<div class="control"><div class="controlline"><label for="threshold">Seuil de bruit</label><output id="thresholdOut">55 / 100</output></div><input id="threshold" type="range" min="10" max="95" step="1" value="55"></div>
+<div class="control"><div class="controlline"><label for="thresholdDb">Seuil de bruit</label><output id="thresholdOut">−33,75 dBFS</output></div><input id="threshold" type="hidden" min="10" max="95" step="1" value="55"><input id="thresholdDb" type="range" min="-67.5" max="-3.75" step="0.75" value="-33.75" aria-label="Seuil de bruit en décibels" aria-describedby="thresholdMode"><div class="help" id="thresholdMode"></div><button id="useRawThreshold" class="secondary" type="button" hidden>Revenir au seuil numérique</button></div>
 <div class="actions" style="margin-top:10px"><button class="secondary" id="calibrate" disabled>Calibrer au calme (8 s)</button><button class="secondary" id="capture" disabled>Seuil = bruit actuel</button></div>
 <p class="help">Calibrer quand le bruit est encore acceptable. Si le brouhaha devient gênant, tu peux aussi définir directement son niveau comme seuil.</p>
 <div class="control"><div class="controlline"><label for="delay">Bruit continu avant bip</label><output id="delayOut">4 s</output></div><input id="delay" type="range" min="2" max="15" step="1" value="4"></div>
@@ -127,7 +126,7 @@ details{margin-top:8px}summary{font-weight:700;cursor:pointer;padding:5px 0}deta
 <ol><li>Ouvre l'application dans Safari en HTTPS et autorise le microphone.</li><li>Désactive le mode silencieux, monte le volume puis utilise « Tester le son ».</li><li>Dans Réglages → Luminosité et affichage → Verrouillage automatique, choisis « Jamais » pendant la séance si disponible.</li><li>Laisse l'iPhone branché, écran allumé et NOISE au premier plan. Évite de le poser juste à côté d'une seule table.</li><li>Si tu reviens dans NOISE après avoir verrouillé l'écran, appuie sur Démarrer pour relancer la surveillance.</li></ol>
 <p>La puissance du haut-parleur d'un ancien iPhone peut être insuffisante pour une grande salle. Une enceinte externe peut aider, mais il faut la tester : son propre bip peut être capté par le micro.</p>
 </details></section>
-<p class="footer">NOISE v5.0 · Fonctionnement local, sans serveur d'écoute ni stockage des sons. Les réglages et les relevés NOISE / NIOSH, y compris les valeurs pondérées A, restent conservés sur cet appareil. Les chiffres ne sont pas des dB SPL mesurés par un sonomètre calibré. Safari peut interrompre le microphone lorsque l'application n'est plus visible.</p>
+<p class="footer">NOISE v6.1 · Fonctionnement local, sans serveur d'écoute ni stockage des sons. Les réglages et les relevés NOISE / NIOSH, y compris les valeurs pondérées A, restent conservés sur cet appareil. Les chiffres ne sont pas des dB SPL mesurés par un sonomètre calibré. Safari peut interrompre le microphone lorsque l'application n'est plus visible.</p>
 </main>
 <script>
 (function(){
@@ -135,8 +134,9 @@ details{margin-top:8px}summary{font-weight:700;cursor:pointer;padding:5px 0}deta
 var ids=["threshold","delay","cooldown","volume","sound"];
 var ctx=null,stream=null,source=null,analyser=null,buffer=null,raf=0;
 var active=false,starting=false,runToken=0,suspendedSince=0,resumePending=false,overSince=0,over=false,lastBeep=-1e12,audioRetryUntil=0,count=0;
+var liveUnit="dBFS",liveProfile=null,liveAxis=null,liveDb=null,alarmUnit="dBFS",alarmMode="raw",aThreshold=null,alarmDb=null,lastRawReference=null;
 var level=0,measured=0,history=[],sampleAt=0,calibration=null,lastTick=0,testingSound=false,requestInFlight=null,testSession=null,noiseMeasure=null,lastNoiseMeasure=null,referenceRows=[],weightedSession=null,weightedModulePromise=null,weightedInitializing=false,weightedMeasurementId=0,lastWeightedResult=null,lastMeasurementId=null,lastMeasureProfile=null,micProfile=null,profileCheckAt=0,soundGuardUntil=0,soundGuardAudioUntil=0,soundGuardContext=null;
-var ui={};["level","bar","marker","markerText","state","explain","start","stop","calibrate","capture","info","history","low","high","count","micLabel","test","reset","measureStart","measureCancel","measureValue","measureProgress","measureStatus","nioshValue","saveReference","clearReferences","referenceHistory","copyReferences","showEstimatedDb","estimatedPanel","estimatedDb","estimatedNote","measureEstimate","weightedLevel","weightedEstimate","weightedStatus","weightedCalibration","measureWeighted","micProcessing"].forEach(function(k){ui[k]=document.getElementById(k)});
+var ui={};["level","bar","marker","markerText","state","explain","start","stop","calibrate","capture","info","history","low","high","count","micLabel","test","reset","measureStart","measureCancel","measureValue","measureProgress","measureStatus","nioshValue","saveReference","clearReferences","referenceHistory","copyReferences","showEstimatedDb","estimatedPanel","estimatedNote","measureEstimate","weightedLevel","weightedEstimate","weightedStatus","weightedCalibration","measureWeighted","micProcessing","levelTitle","levelUnit","scaleMin","scaleMax","alarmBasis","chartNote","thresholdDb","thresholdMode","useRawThreshold","measureUnit","historyMin","historyMid","historyMax"].forEach(function(k){ui[k]=document.getElementById(k)});
 function el(x){return document.getElementById(x)}
 function n(x){return Number(el(x).value)}
 function clamp(x,lo,hi){return Math.max(lo,Math.min(hi,x))}
@@ -144,21 +144,71 @@ function say(msg){ui.info.textContent=msg}
 function state(msg,kind){ui.state.textContent=msg;ui.state.className="state "+(kind||"")}
 function safeGet(id){try{return localStorage.getItem("noise_"+id)}catch(e){return null}}
 function safeSet(id,v){try{localStorage.setItem("noise_"+id,v)}catch(e){}}
-// Régression sur trois moyennes de 20 s (NIOSH en dB(A)); pas sur les relevés instantanés.
-// NOISE 39,0 -> NIOSH 62,4 ; 49,8 -> 71,6 ; 58,2 -> 80,7.
-var dbSlope=0.9484024179620036,dbIntercept=25.094948186528484;
-function estimateDbA(value){return dbIntercept+dbSlope*value}
-function estimateOutOfRange(value){return value<39||value>58.2}
+// Le seuil historique reste stocké en indice (compatibilité V5). La transformation
+// 0,75 × indice − 75 correspond exactement à la décision ancienne en dBFS brut.
+function indexDb(i){return .75*i-75}
+function numericDb(x){return Number.isFinite(x)?String(Math.round(x*100)/100):"—"}
+function freshA(){var w=weightedSession;return w&&Number.isFinite(w.dbfsA)&&w.lastLevelAt!==null&&performance.now()-w.lastLevelAt<350?w.dbfsA:null}
+function storedA(){try{var r=JSON.parse(safeGet("thresholdA_v61")||"null");return r&&Number.isFinite(r.db)&&typeof r.profile==="string"?r:null}catch(_){return null}}
+aThreshold=storedA();
+function currentMode(){
+ var a=freshA(),cal=weightedCalibrationData(micProfile);
+ var target=aThreshold&&aThreshold.profile===profileKey(micProfile)&&cal.offset!==null?aThreshold.db-cal.offset:null;
+ var useA=active&&a!==null&&target!==null&&target>=cal.min&&target<=cal.max;
+ return {a:a,cal:cal,useA:useA,target:useA?target:indexDb(n("threshold"))}
+}
 function displayEstimatedDb(){
-ui.estimatedPanel.hidden=!ui.showEstimatedDb.checked;
-if(!ui.showEstimatedDb.checked)return;
-ui.estimatedDb.textContent=active?Math.round(estimateDbA(measured)):"—";
-ui.estimatedNote.textContent=active&&estimateOutOfRange(measured)?
-"Hors plage des 3 mesures (indice 39–58,2) : extrapolation très incertaine. Indication instantanée, pas un LAeq.":
-"Calibration expérimentale : 3 moyennes de 20 s, non certifiée. Indication instantanée, pas un LAeq.";
+ var mode=currentMode(),acoustic=active&&mode.a!==null&&mode.cal.offset!==null&&mode.a>=mode.cal.min&&mode.a<=mode.cal.max&&ui.showEstimatedDb.checked;
+ var next=!active?liveUnit:acoustic?"dB(A)":mode.a!==null?"dBFS(A)":"dBFS";
+ var nextProfile=!active?liveProfile:next==="dB(A)"?profileKey(micProfile)+":"+mode.cal.offset:next==="dBFS(A)"?profileKey(micProfile):null;
+ if(next!==liveUnit||nextProfile!==liveProfile){history=[];sampleAt=0;liveUnit=next;liveProfile=nextProfile;updateStats();paint()}
+ liveDb=!active?null:acoustic?mode.a+mode.cal.offset:mode.a!==null?mode.a:indexDb(measured);
+ ui.level.textContent=liveDb===null?"—":Math.round(liveDb*10)/10;
+ ui.levelUnit.textContent=liveUnit;
+ ui.levelTitle.textContent=next==="dB(A)"?"Niveau acoustique estimé · non certifié":next==="dBFS(A)"?"Niveau numérique pondéré A":"Niveau numérique brut lissé (plancher −75 dBFS)";
+ ui.estimatedPanel.hidden=!ui.showEstimatedDb.checked;
+ ui.estimatedNote.textContent=mode.cal.offset===null?"Étalonnage NIOSH valide nécessaire pour les dB(A).":mode.a!==null&&(mode.a<mode.cal.min||mode.a>mode.cal.max)?"Hors plage étalonnée : niveau numérique seulement.":"Estimation dans la plage étalonnée, non certifiée ; niveau court, pas LAeq 20 s.";
+ var nextAlarm=mode.useA?"a":"raw";
+ if(nextAlarm!==alarmMode){over=false;overSince=0;alarmMode=nextAlarm}
+ alarmUnit=mode.useA?"dB(A)":"dBFS";
+ alarmDb=mode.useA?aThreshold.db:indexDb(n("threshold"));
+ ui.alarmBasis.textContent=mode.useA?"Alerte pondérée A · seuil "+numericDb(alarmDb)+" dB(A) estimés": "Alerte numérique brute : "+(active?numericDb(indexDb(measured))+" dBFS · ":"")+"seuil "+numericDb(alarmDb)+" dBFS"+(aThreshold?" (seuil A suspendu)":"");
+ ui.thresholdMode.textContent=mode.useA?"Seuil acoustique estimé pour ce microphone.":"Seuil historique en dBFS brut, conservé sans conversion arbitraire."+(mode.cal.offset!==null&&mode.a!==null?" Pour passer au seuil A, utilise « Seuil = bruit actuel » dans la plage étalonnée.":"");
+ ui.useRawThreshold.hidden=!aThreshold;
+ var input=ui.thresholdDb;
+ var low=mode.useA?Math.ceil((mode.cal.min+mode.cal.offset)*10)/10:-67.5,high=mode.useA?Math.floor((mode.cal.max+mode.cal.offset)*10)/10:-3.75;
+ if(input.min!==String(low))input.min=String(low);if(input.max!==String(high))input.max=String(high);input.step=mode.useA?"0.1":"0.75";
+ input.value=String(alarmDb);el("thresholdOut").textContent=numericDb(alarmDb)+" "+alarmUnit;
+ var axis=displayAxis(mode);if(active)liveAxis=axis;ui.scaleMin.textContent=numericDb(axis.lo);ui.scaleMax.textContent=numericDb(axis.hi)+" "+liveUnit;ui.historyMin.textContent="Bas : "+numericDb(axis.lo);ui.historyMid.textContent="Milieu : "+numericDb((axis.lo+axis.hi)/2);ui.historyMax.textContent="Haut : "+numericDb(axis.hi)+" "+liveUnit;
+ ui.bar.style.width=liveDb===null?"0%":axisPosition(liveDb,axis)+"%";ui.bar.style.background=(mode.useA?mode.a>=mode.target:measured>=n("threshold"))?"#ff8e86":"#5ee5bf";
+ var line=chartThreshold(mode);ui.marker.style.display=line===null?"none":"";if(line!==null)ui.marker.style.left=axisPosition(line,axis)+"%";
+ ui.markerText.textContent=line===null?"Seuil : "+numericDb(alarmDb)+" "+alarmUnit+" (autre unité)":"Seuil : "+numericDb(alarmDb)+" "+alarmUnit;
+ ui.chartNote.textContent="Courbe turquoise : "+liveUnit+". "+(line===null?"Seuil dans une autre unité, pas de ligne trompeuse.":"Ligne pointillée : seuil choisi.")+" Historique réinitialisé lors d’un changement d’unité.";
+}
+function displayAxis(mode){if(!active&&liveAxis)return liveAxis;return liveUnit==="dB(A)"&&mode.cal.offset!==null?{lo:mode.cal.min+mode.cal.offset,hi:mode.cal.max+mode.cal.offset}:liveUnit==="dBFS(A)"?{lo:-140,hi:Math.max(0,Math.ceil(Math.max(liveDb||0,...history)/5)*5)}:{lo:-75,hi:0}}
+function axisPosition(v,axis){return clamp((v-axis.lo)*100/(axis.hi-axis.lo),0,100)}
+function chartThreshold(mode){return mode.useA?(liveUnit==="dB(A)"?aThreshold.db:liveUnit==="dBFS(A)"?mode.target:null):liveUnit==="dBFS"?indexDb(n("threshold")):null}
+function setThresholdFromCurrent(delta,base){
+ var mode=currentMode();
+ if(mode.useA&&(mode.a<mode.cal.min||mode.a>mode.cal.max)){say("Niveau hors plage étalonnée. Le seuil A est conservé ; recommence à un volume dans la plage.");return false}
+ if(mode.cal.offset!==null&&mode.a!==null&&mode.a>=mode.cal.min&&mode.a<=mode.cal.max&&(base===undefined||alarmMode==="a")){
+   var acoustic=clamp(Math.round(((base===undefined?mode.a+mode.cal.offset:base)+delta)*10)/10,Math.ceil((mode.cal.min+mode.cal.offset)*10)/10,Math.floor((mode.cal.max+mode.cal.offset)*10)/10);
+   aThreshold={db:acoustic,profile:profileKey(micProfile)};safeSet("thresholdA_v61",JSON.stringify(aThreshold));
+ }else{
+   var raw=clamp(Math.round(base===undefined?measured+delta/.75:(base+delta+75)/.75),10,95);
+   el("threshold").value=raw;safeSet("threshold",raw);
+ }
+ over=false;overSince=0;sync();return true;
 }
 ui.showEstimatedDb.checked=safeGet("showEstimatedDb")!=="false";
-ui.showEstimatedDb.addEventListener("change",function(){safeSet("showEstimatedDb",ui.showEstimatedDb.checked?"true":"false");displayEstimatedDb()});
+ui.showEstimatedDb.addEventListener("change",function(){safeSet("showEstimatedDb",ui.showEstimatedDb.checked?"true":"false");displayEstimatedDb();paint()});
+ui.thresholdDb.addEventListener("input",function(){
+ var mode=currentMode(),value=Number(ui.thresholdDb.value);if(!Number.isFinite(value))return;
+ if(mode.useA){aThreshold={db:clamp(Math.round(value*10)/10,Math.ceil((mode.cal.min+mode.cal.offset)*10)/10,Math.floor((mode.cal.max+mode.cal.offset)*10)/10),profile:profileKey(micProfile)};safeSet("thresholdA_v61",JSON.stringify(aThreshold))}
+ else{var index=clamp(Math.round((value+75)/.75),10,95);el("threshold").value=index;safeSet("threshold",index)}
+ over=false;overSince=0;sync()
+});
+ui.useRawThreshold.addEventListener("click",function(){aThreshold=null;safeSet("thresholdA_v61","null");over=false;overSince=0;sync()});
 
 function stopTracks(s){if(s){s.getTracks().forEach(function(t){try{t.onended=null;t.onmute=null;t.stop()}catch(err){}})}}
 function cancelPendingMicro(){
@@ -235,7 +285,7 @@ try{w.node.disconnect()}catch(err){}
 try{w.silent.disconnect()}catch(err){}
 try{if(w.source)w.source.disconnect(w.node)}catch(err){}
 try{if(w.node.port.close)w.node.port.close()}catch(err){}
-updateWeightedUI()
+updateWeightedUI();displayEstimatedDb();paint()
 }
 async function prepareWeighted(c,micSource,token){
 if(!c.audioWorklet||typeof c.audioWorklet.addModule!=="function"||!window.AudioWorkletNode){
@@ -251,13 +301,13 @@ var silent=c.createGain();silent.gain.value=0;
 var w={node:node,silent:silent,source:micSource,dbfsA:null,lastLevelAt:null,token:token};
 node.port.onmessage=function(evt){
 var m=evt.data;if(!m||token!==runToken||weightedSession!==w||!active)return;
-if(m.type==="level"&&Number.isFinite(m.dbfsA)){w.dbfsA=m.dbfsA;w.lastLevelAt=performance.now();updateWeightedUI()}
+if(m.type==="level"&&Number.isFinite(m.dbfsA)){if(w.lastLevelAt!==null&&performance.now()-w.lastLevelAt>=350){over=false;overSince=0}w.dbfsA=m.dbfsA;w.lastLevelAt=performance.now();updateWeightedUI();displayEstimatedDb()}
 if(!noiseMeasure||noiseMeasure.id!==m.id||noiseMeasure.method!=="continuous-a-v6")return;
 if(m.type==="measurementInterrupted"){cancelNoiseMeasure("Mesure interrompue : signal audio discontinu. Recommence.");return}
 if(m.type==="measurementProgress"&&Number.isFinite(m.rawDbfs)&&Number.isFinite(m.seconds)){
 var elapsed=clamp(m.seconds,0,20);
 ui.measureProgress.style.width=(elapsed*5)+"%";
-ui.measureValue.textContent=(relativeIndex(Math.pow(10,m.rawDbfs/10))).toFixed(1);
+ui.measureValue.textContent=m.rawDbfs.toFixed(1);ui.measureUnit.textContent="dBFS";
 ui.measureStatus.textContent="Mesure en cours : "+Math.ceil(20-elapsed)+" s restantes. Bips suspendus.";
 }
 if(m.type==="measurement"&&Number.isFinite(m.dbfsA)&&Number.isFinite(m.rawDbfs)&&m.seconds===20){
@@ -279,12 +329,13 @@ if(Array.isArray(parsed))referenceRows=parsed.filter(function(row){return row&&N
 }catch(err){referenceRows=[]}
 renderReferenceRows();updateWeightedUI()
 }
+function referenceRawLabel(row){return Number.isFinite(row.rawDbfs)?numericDb(row.rawDbfs)+" dBFS":(row.noise===0?"≤ ":row.noise===100?"≥ ":"≈ ")+numericDb(indexDb(row.noise))+" dBFS (ancien indice converti)"}
 function renderReferenceRows(){
 ui.copyReferences.disabled=!referenceRows.length;
 if(!referenceRows.length){ui.referenceHistory.textContent="Aucune mesure enregistrée.";return}
-ui.referenceHistory.textContent=referenceRows.map(function(row,i){return (i+1)+". NOISE "+row.noise.toFixed(1)+"/100 — NIOSH "+row.niosh.toFixed(1)+" dB(A)"+(Number.isFinite(row.weightedDbfsA)?" · A "+row.weightedDbfsA.toFixed(1)+" dBFS(A)"+(row.method==="continuous-a-v6"?"":" (ancien relevé)"):" · sans pondération A")}).join("\n")
+ui.referenceHistory.textContent=referenceRows.map(function(row,i){return (i+1)+". NOISE "+referenceRawLabel(row)+" — NIOSH "+row.niosh.toFixed(1)+" dB(A)"+(Number.isFinite(row.weightedDbfsA)?" · A "+row.weightedDbfsA.toFixed(1)+" dBFS(A)"+(row.method==="continuous-a-v6"?"":" (ancien relevé)"):" · sans pondération A")}).join("\n")
 }
-function saveReferenceRows(){safeSet("referenceRows",JSON.stringify(referenceRows));renderReferenceRows();updateWeightedUI();renderWeightedMeasurement()}
+function saveReferenceRows(){safeSet("referenceRows",JSON.stringify(referenceRows));renderReferenceRows();updateWeightedUI();renderWeightedMeasurement();displayEstimatedDb();paint()}
 function cancelNoiseMeasure(message){
 if(!noiseMeasure)return;
 noiseMeasure=null;
@@ -299,7 +350,7 @@ ui.measureEstimate.textContent="Estimation expérimentale : —";
 ui.measureStatus.textContent=message||"Mesure annulée.";
 ui.nioshValue.disabled=true;
 ui.saveReference.disabled=true;
-lastNoiseMeasure=null;
+lastNoiseMeasure=null;lastRawReference=null;
 over=false;overSince=0;
 if(active){ui.calibrate.disabled=false;ui.capture.disabled=false;ui.test.disabled=false}
 }
@@ -323,8 +374,9 @@ ui.nioshValue.disabled=true;ui.saveReference.disabled=true;
 return
 }
 lastNoiseMeasure=Math.round(relativeIndex(m.method==="continuous-a-v6"?Math.pow(10,m.rawDbfs/10):m.power/m.observed)*10)/10;
-ui.measureValue.textContent=lastNoiseMeasure.toFixed(1);
-ui.measureEstimate.textContent="≈ "+Math.round(estimateDbA(lastNoiseMeasure))+" dB(A) estimés"+(estimateOutOfRange(lastNoiseMeasure)?" — hors plage de calibration":"")+" (à comparer au LAeq NIOSH).";
+lastRawReference=m.method==="continuous-a-v6"?m.rawDbfs:10*Math.log10(Math.max(m.power/m.observed,1e-14));
+ui.measureValue.textContent=(lastWeightedResult===null?lastRawReference:lastWeightedResult).toFixed(1);ui.measureUnit.textContent=lastWeightedResult===null?"dBFS":"dBFS(A)";
+var referenceCal=weightedCalibrationData(lastMeasureProfile);ui.measureEstimate.textContent=lastWeightedResult!==null&&referenceCal.offset!==null&&lastWeightedResult>=referenceCal.min&&lastWeightedResult<=referenceCal.max?"≈ "+Math.round(lastWeightedResult+referenceCal.offset)+" dB(A) estimés":"Niveau acoustique non établi pour ce relevé.";
 ui.measureProgress.style.width="100%";
 ui.measureStatus.textContent=m.method==="continuous-a-v6"?"Mesure terminée : 20 s audio continues, brut et A synchronisés. Relève le LAeq NIOSH de la même fenêtre.":"Mesure approximative terminée : analyseur historique (sans moteur A). Relève le LAeq NIOSH des mêmes 20 s.";
 ui.nioshValue.disabled=false;ui.saveReference.disabled=false;
@@ -342,7 +394,7 @@ if(time-m.lastAt>350||delta<0||!Number.isFinite(power)){cancelNoiseMeasure("Mesu
 m.lastAt+=delta;m.power+=power*delta;m.observed+=delta;m.samples++;
 var elapsed=clamp(time-m.start,0,20000);
 ui.measureProgress.style.width=(elapsed/200)+"%";
-ui.measureValue.textContent=(Math.round(relativeIndex(m.power/m.observed)*10)/10).toFixed(1);
+ui.measureValue.textContent=(10*Math.log10(Math.max(m.power/m.observed,1e-14))).toFixed(1);ui.measureUnit.textContent="dBFS";
 ui.measureStatus.textContent="Mesure en cours : "+Math.max(0,Math.ceil((20000-elapsed)/1000))+" s restantes. Bips suspendus.";
 if(elapsed>=20000)finishNoiseMeasure();
 return true
@@ -357,7 +409,7 @@ lastNoiseMeasure=null;
 var startedAt=performance.now();noiseMeasure={start:startedAt,lastAt:startedAt,samples:0,power:0,observed:0,id:++weightedMeasurementId,weightedDbfsA:null,profile:micProfile,method:weightedSession?"continuous-a-v6":"approximate-analyser"};
 lastMeasurementId=null;lastWeightedResult=null;lastMeasureProfile=null;
 if(weightedSession)try{weightedSession.node.port.postMessage({type:"beginMeasurement",id:noiseMeasure.id})}catch(err){cancelNoiseMeasure("Moteur A indisponible : recommence.");return;}
-ui.measureValue.textContent="—";ui.measureEstimate.textContent="Estimation historique : —";ui.measureWeighted.textContent="Mesure pondérée A en cours…";ui.measureProgress.style.width="0%";
+ui.measureValue.textContent="—";ui.measureEstimate.textContent="Niveau acoustique étalonné : —";ui.measureWeighted.textContent="Mesure pondérée A en cours…";ui.measureProgress.style.width="0%";
 ui.measureStatus.textContent="Mesure en cours : 20 s restantes. Bips suspendus.";
 ui.measureStart.disabled=true;ui.measureCancel.disabled=false;
 ui.nioshValue.value="";ui.nioshValue.disabled=true;ui.saveReference.disabled=true;
@@ -371,7 +423,7 @@ var niosh=Number(String(ui.nioshValue.value).replace(",","."));
 if(!String(ui.nioshValue.value).trim()||!Number.isFinite(niosh)||niosh<30||niosh>120){
 ui.measureStatus.textContent="Saisis un LAeq NIOSH valide entre 30 et 120 dB(A).";return
 }
-var row={noise:lastNoiseMeasure,niosh:Math.round(niosh*10)/10};
+var row={noise:lastNoiseMeasure,rawDbfs:lastRawReference,niosh:Math.round(niosh*10)/10};
 if(Number.isFinite(lastWeightedResult)){row.weightedDbfsA=lastWeightedResult;row.method="continuous-a-v6";row.profile=lastMeasureProfile;}else row.method="approximate-analyser";
 referenceRows.push(row);
 referenceRows=referenceRows.slice(-12);
@@ -383,7 +435,7 @@ ui.measureStatus.textContent="Relevé enregistré sur cet appareil. Tu peux reco
 ui.copyReferences.addEventListener("click",function(){
 if(!referenceRows.length)return;
 var report="NOISE / NIOSH LAeq — moyennes 20 secondes (A synchronisée si disponible)\n"+
-referenceRows.map(function(r){return "NOISE "+r.noise.toFixed(1)+"/100 ; NIOSH "+r.niosh.toFixed(1)+" dB(A)"+(Number.isFinite(r.weightedDbfsA)?" ; pondération A "+r.weightedDbfsA.toFixed(1)+" dBFS(A)"+(r.method==="continuous-a-v6"?" (synchronisée)":" (ancien relevé)"):" (sans A)")}).join("\n");
+referenceRows.map(function(r){return "NOISE "+referenceRawLabel(r)+" ; NIOSH "+r.niosh.toFixed(1)+" dB(A)"+(Number.isFinite(r.weightedDbfsA)?" ; pondération A "+r.weightedDbfsA.toFixed(1)+" dBFS(A)"+(r.method==="continuous-a-v6"?" (synchronisée)":" (ancien relevé)"):" (sans A)")}).join("\n");
 if(!navigator.clipboard||!navigator.clipboard.writeText){ui.measureStatus.textContent="Copie manuellement la liste affichée : presse longtemps sur le texte.";return}
 navigator.clipboard.writeText(report).then(function(){ui.measureStatus.textContent="Relevés copiés : tu peux maintenant me les coller dans notre conversation.";},function(){ui.measureStatus.textContent="Copie bloquée par Safari : sélectionne directement la liste affichée."})
 });
@@ -407,20 +459,19 @@ if(old!==null&&isFinite(v)){var converted=Math.max(10,Math.min(95,Math.round((v-
 safeSet("scale","rms75")
 }
 }
-function sync(){["threshold","delay","cooldown","volume"].forEach(function(id){el(id+"Out").textContent=el(id).value+(id==="threshold"?" / 100":id==="volume"?" %":" s")});ui.marker.style.left=n("threshold")+"%";ui.markerText.textContent="Seuil : "+n("threshold");paint()}
+function sync(){["delay","cooldown","volume"].forEach(function(id){el(id+"Out").textContent=el(id).value+(id==="volume"?" %":" s")});displayEstimatedDb();paint()}
 migrateOldThreshold();
 ids.forEach(function(id){var old=safeGet(id);if(old!==null){if(id==="sound"){if(["single","double","chime","loud"].indexOf(old)>=0)el(id).value=old}else{var input=el(id),v=Number(old);if(isFinite(v))input.value=clamp(v,Number(input.min),Number(input.max))}}el(id).addEventListener("input",function(){safeSet(id,el(id).value);sync()});el(id).addEventListener("change",function(){safeSet(id,el(id).value);sync()})});
 function paint(){
-var cv=ui.history,c=cv.getContext("2d"),w=cv.width,h=cv.height,t=n("threshold");
-if(!c)return;
-c.clearRect(0,0,w,h);
-c.strokeStyle="#254056";c.lineWidth=1;
-[25,50,75].forEach(function(v){var y=h-v*h/100;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()});
-c.strokeStyle="#ffce80";c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(0,h-t*h/100);c.lineTo(w,h-t*h/100);c.stroke();c.setLineDash([]);
-if(history.length){c.strokeStyle="#5ee5bf";c.lineWidth=3;c.lineJoin="round";c.beginPath();history.forEach(function(v,i){var x=w*(i/119),y=h-v*h/100;if(i===0)c.moveTo(x,y);else c.lineTo(x,y)});c.stroke()}
+ var cv=ui.history,c=cv.getContext("2d"),w=cv.width,h=cv.height,mode=currentMode(),axis=displayAxis(mode),t=chartThreshold(mode);
+ if(!c)return;
+ c.clearRect(0,0,w,h);c.strokeStyle="#254056";c.lineWidth=1;
+ [25,50,75].forEach(function(v){var y=h-v*h/100;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()});
+ if(t!==null){var y=h-axisPosition(t,axis)*h/100;c.strokeStyle="#ffce80";c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();c.setLineDash([])}
+ if(history.length){c.strokeStyle="#5ee5bf";c.lineWidth=3;c.lineJoin="round";c.beginPath();history.forEach(function(v,i){var x=w*(i/119),y=h-axisPosition(v,axis)*h/100;if(i===0)c.moveTo(x,y);else c.lineTo(x,y)});c.stroke()}
 }
 function observeInterruption(reason){
- over=false;overSince=0;
+ over=false;overSince=0;if(weightedSession){weightedSession.dbfsA=null;weightedSession.lastLevelAt=null;}
  if(noiseMeasure)cancelNoiseMeasure("Mesure interrompue : "+reason+". Recommence.");
  if(calibration){calibration=null;ui.measureStart.disabled=false;say("Calibrage interrompu : "+reason+".")}
 }
@@ -458,7 +509,7 @@ ui.level.textContent="—";ui.bar.style.width="0%";displayEstimatedDb();
 }
 function updateStats(){
 if(!history.length){ui.low.textContent="—";ui.high.textContent="—";return}
-var sorted=history.slice().sort(function(a,b){return a-b});ui.low.textContent=sorted[Math.floor((sorted.length-1)*.2)];ui.high.textContent=sorted[sorted.length-1]
+var sorted=history.slice().sort(function(a,b){return a-b});ui.low.textContent=numericDb(sorted[Math.floor((sorted.length-1)*.2)])+" "+liveUnit;ui.high.textContent=numericDb(sorted[sorted.length-1])+" "+liveUnit
 }
 function tick(time){
 if(!active)return;
@@ -491,25 +542,21 @@ var rms=Math.sqrt(power);
 // Échelle relative 0–100 : de -75 dBFS à 0 dBFS (ce ne sont PAS des dB SPL).
 var raw=clamp((20*Math.log10(Math.max(rms,.0000001))+75)*100/75,0,100);
 level=level*.64+raw*.36;measured=Math.round(level);
-ui.level.textContent=measured;
 displayEstimatedDb();
-ui.bar.style.width=measured+"%";ui.bar.style.background=measured>=n("threshold")?"#ff8e86":"#5ee5bf";
-if(time-sampleAt>=500){history.push(measured);if(history.length>120)history.shift();sampleAt=time;updateStats();paint()}
+if(time-sampleAt>=500&&liveDb!==null){history.push(liveDb);if(history.length>120)history.shift();sampleAt=time;updateStats();paint()}
 if(noiseMeasure){updateNoiseMeasure(time,power);over=false;overSince=0;state("Mesure de référence","warn");ui.explain.textContent="Bips suspendus pendant la mesure de 20 s.";return}
 if(calibration){
-calibration.values.push(measured);
+var cm=currentMode();if(calibration.mode!==alarmMode||(cm.useA&&(cm.a<cm.cal.min||cm.a>cm.cal.max))){calibration=null;ui.measureStart.disabled=false;over=false;overSince=0;say("Niveau de référence modifié : recommence le calibrage.");return}calibration.values.push(cm.useA?cm.a+cm.cal.offset:indexDb(measured));
 var remain=Math.max(0,Math.ceil((calibration.end-time)/1000));
 state("Calibrage au calme…","warn");ui.explain.textContent="Encore "+remain+" s — conserve un bruit acceptable.";
 if(time>=calibration.end){
 var arr=calibration.values.sort(function(a,b){return a-b});
 var base=arr[Math.floor((arr.length-1)*.85)]||0;
-var target=clamp(base+9,10,95);
-el("threshold").value=target;safeSet("threshold",target);calibration=null;ui.measureStart.disabled=false;over=false;overSince=0;sync();
-say("Calibrage terminé. Niveau calme observé : "+base+"/100. Seuil proposé : "+target+"/100. Ajuste-le si besoin.");
+calibration=null;ui.measureStart.disabled=false;if(setThresholdFromCurrent(6.75,base))say("Calibrage terminé. Seuil proposé : "+numericDb(alarmDb)+" "+alarmUnit+". Ajuste-le si besoin.");
 }
 return
 }
-var threshold=n("threshold"),now=time;
+var mode=currentMode(),threshold=mode.useA?mode.target:n("threshold"),value=mode.useA?mode.a:measured,now=time,observed=mode.useA?weightedSession.lastLevelAt:time;
 if(soundGuardActive()){over=false;overSince=0;state("Signal sonore en cours","warn");ui.explain.textContent="Mesure d’alerte suspendue le temps du signal et de sa réverbération.";return}
 if(now<audioRetryUntil){over=false;overSince=0;state("Signal sonore indisponible","bad");ui.explain.textContent="Nouvel essai dans "+Math.ceil((audioRetryUntil-now)/1000)+" s.";return}
 if(now-lastBeep<n("cooldown")*1000){
@@ -517,17 +564,17 @@ overSince=0;over=false;state("Repos après alerte","warn");
 ui.explain.textContent="Réarmement dans "+Math.ceil((n("cooldown")*1000-(now-lastBeep))/1000)+" s.";
 return
 }
-if(!over){if(measured>=threshold){over=true;overSince=now}}
-else if(measured<threshold-3){over=false;overSince=0}
+if(!over){if(value>=threshold){over=true;overSince=observed}}
+else if(value<threshold-(mode.useA?2.25:3)){over=false;overSince=0}
 if(over){
-var remaining=Math.max(0,Math.ceil(n("delay")-(now-overSince)/1000));
+var remaining=Math.max(0,Math.ceil(n("delay")-(observed-overSince)/1000));
 state("Bruit excessif","bad");ui.explain.textContent="Bip dans "+remaining+" s si le bruit persiste.";
-if(now-overSince>=n("delay")*1000){
+if(observed-overSince>=n("delay")*1000){
 var played=beep();over=false;overSince=0;
 if(played){lastBeep=now;count++;ui.count.textContent=count;state("🔔 Signal généré","bad");ui.explain.textContent="Signal programmé. Le compteur ne confirme pas qu'il a été entendu."}
 else{audioRetryUntil=now+5000;state("Échec de l'alarme","bad");ui.explain.textContent="Le bip n'a pas été programmé. Vérifie le son ; nouvel essai dans 5 s."}
 }
-}else{state("Niveau acceptable","good");ui.explain.textContent="Le bruit reste sous le seuil de "+threshold+"/100."}
+}else{state("Niveau acceptable","good");ui.explain.textContent="Le bruit reste sous le seuil de "+numericDb(alarmDb)+" "+alarmUnit+"."}
 }
 async function start(){
 if(active||starting||testingSound)return;
@@ -567,8 +614,8 @@ say("Échec de la mise en route : "+err.message+". Vérifie l'autorisation du mi
 }
 ui.start.addEventListener("click",start);
 ui.stop.addEventListener("click",function(){stop("")});
-ui.calibrate.addEventListener("click",function(){if(!active||noiseMeasure)return;if(soundGuardActive()){say("Attends la fin du bip avant de calibrer.");return}ui.measureStart.disabled=true;calibration={end:performance.now()+8000,values:[]};over=false;overSince=0;say("Calibrage sur 8 secondes : fais-le quand le volume de la salle est encore acceptable.")});
-ui.capture.addEventListener("click",function(){if(!active||calibration||noiseMeasure)return;if(soundGuardActive()){say("Attends la fin du bip avant de capturer le seuil.");return}var val=clamp(measured,10,95);el("threshold").value=val;safeSet("threshold",val);over=false;overSince=0;sync();say("Seuil réglé à "+val+"/100 d'après le bruit actuel. Ajuste-le si nécessaire.")});
+ui.calibrate.addEventListener("click",function(){if(!active||noiseMeasure)return;if(soundGuardActive()){say("Attends la fin du bip avant de calibrer.");return}ui.measureStart.disabled=true;calibration={end:performance.now()+8000,values:[],mode:alarmMode};over=false;overSince=0;say("Calibrage sur 8 secondes : fais-le quand le volume de la salle est encore acceptable.")});
+ui.capture.addEventListener("click",function(){if(!active||calibration||noiseMeasure)return;if(soundGuardActive()){say("Attends la fin du bip avant de capturer le seuil.");return}if(setThresholdFromCurrent(0))say("Seuil réglé à "+numericDb(alarmDb)+" "+alarmUnit+" d’après le bruit actuel. Ajuste-le si nécessaire.")});
 async function testRealSound(){
 if(testingSound||noiseMeasure||calibration)return;
 if(active){
@@ -612,7 +659,7 @@ state("Surveillance arrêtée","");ui.explain.textContent="Test terminé. Microp
 }
 }
 ui.test.addEventListener("click",testRealSound);
-ui.reset.addEventListener("click",function(){var values={threshold:55,delay:4,cooldown:60,volume:80,sound:"loud"};ids.forEach(function(k){el(k).value=values[k];safeSet(k,values[k])});sync();say("Réglages par défaut rétablis.")});
+ui.reset.addEventListener("click",function(){aThreshold=null;safeSet("thresholdA_v61","null");var values={threshold:55,delay:4,cooldown:60,volume:80,sound:"loud"};ids.forEach(function(k){el(k).value=values[k];safeSet(k,values[k])});sync();say("Réglages par défaut rétablis.")});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&(active||starting||testingSound))stop("Page masquée ou écran verrouillé. Relance la surveillance au retour.")});
 window.addEventListener("pagehide",function(){if(active||starting||testingSound)stop("Page quittée. Relance la surveillance.");releaseAudio()});
 sync();paint();displayEstimatedDb();

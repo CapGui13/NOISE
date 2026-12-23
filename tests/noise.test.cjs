@@ -14,7 +14,7 @@ function simulator(options = {}) {
     contexts: 0, streams: 0, stops: 0, oscillators: 0, pending: [],
     storage: Object.assign(
       options.storedThreshold === undefined ? {} : { noise_threshold: String(options.storedThreshold) },
-      options.showEstimatedDb === undefined ? {} : { noise_showEstimatedDb: String(options.showEstimatedDb) }
+      options.showEstimatedDb === undefined ? {} : { noise_showEstimatedDb: String(options.showEstimatedDb) }, options.storage||{}
     )
   };
   let hidden = false, frame = null, timerId = 0;
@@ -219,7 +219,8 @@ test('20-second reference measurement averages energy and pauses noise alerts', 
   assert.equal(app.element('measureCancel').disabled, true);
   assert.equal(app.element('measureStart').disabled, false);
   assert.equal(app.element('measureProgress').style.width, '100%');
-  assert.ok(Math.abs(Number(app.element('measureValue').textContent) - 89.4) < 0.15);
+  assert.ok(Math.abs(Number(app.element('measureValue').textContent) - 20*Math.log10(.4)) < 0.15);
+  assert.equal(app.element('measureUnit').textContent,'dBFS');
   assert.equal(app.element('count').textContent, '0', 'alarms must remain muted during the measurement');
   app.element('nioshValue').value = '73';
   app.click('saveReference');
@@ -227,8 +228,7 @@ test('20-second reference measurement averages energy and pauses noise alerts', 
   assert.equal(rows.length, 1);
   assert.equal(rows[0].niosh, 73);
   assert.equal(rows[0].noise, 89.4);
-  assert.match(app.element('measureEstimate').textContent, /110 dB\(A\) estimés/);
-  assert.match(app.element('measureEstimate').textContent, /hors plage/);
+  assert.match(app.element('measureEstimate').textContent, /Niveau acoustique non établi/);
   assert.match(app.element('referenceHistory').textContent, /NIOSH 73\.0 dB\(A\)/);
   assert.equal(app.element('threshold').value, '10', 'measurement must not change alarm threshold');
   app.click('stop');
@@ -302,41 +302,21 @@ test('saved paired readings can be copied with one tap', async () => {
   app.click('copyReferences');
   await Promise.resolve();
   assert.match(app.copiedText, /NIOSH 79\.0 dB\(A\)/);
-  assert.match(app.copiedText, /NOISE 89\.4\/100/);
+  assert.match(app.copiedText, /NOISE -7\.96 dBFS/);
   app.click('clearReferences');
   assert.equal(app.element('copyReferences').disabled, true);
   app.click('stop');
 });
 
-test('experimental dB(A) display is optional, persistent and independent of alert threshold', async () => {
-  // RMS -> relative NOISE index near 50 once the live smoothing has settled.
-  const rms = 10 ** ((50 * 0.75 - 75) / 20);
-  const app = simulator({ rms });
-  assert.equal(app.element('showEstimatedDb').checked, true);
-  assert.equal(app.element('estimatedPanel').hidden, false);
-  assert.equal(app.element('estimatedDb').textContent, '—');
-  await app.click('start');
-  const oldThreshold = app.element('threshold').value;
-  for (let step = 1; step <= 70; step++) app.frame(step * 140);
-  assert.equal(app.element('level').textContent, 50);
-  assert.equal(Number(app.element('estimatedDb').textContent), 73);
-  assert.match(app.element('estimatedNote').textContent, /non certifiée/);
-  assert.equal(app.element('threshold').value, oldThreshold);
-
-  app.element('showEstimatedDb').checked = false;
-  app.element('showEstimatedDb').listeners.change();
-  assert.equal(app.element('estimatedPanel').hidden, true);
-  assert.equal(app.storage.noise_showEstimatedDb, 'false');
-  assert.equal(app.element('threshold').value, oldThreshold);
-
-  app.element('showEstimatedDb').checked = true;
-  app.element('showEstimatedDb').listeners.change();
-  assert.equal(app.element('estimatedPanel').hidden, false);
-  assert.equal(app.storage.noise_showEstimatedDb, 'true');
-
-  app.click('stop');
-  assert.equal(app.element('estimatedDb').textContent, '—');
-  assert.equal(app.streams, app.stops);
+test('uncalibrated display is relative dBFS and old estimate preference is preserved without invented SPL',async()=>{
+ const app=simulator({rms:10**(-37.5/20)});assert.equal(app.element('estimatedPanel').hidden,false);
+ await app.click('start');for(let i=1;i<=70;i++)app.frame(i*140);
+ assert.equal(app.element('level').textContent,-37.5);assert.equal(app.element('levelUnit').textContent,'dBFS');
+ assert.match(app.element('estimatedNote').textContent,/Étalonnage NIOSH valide nécessaire/);
+ assert.equal(app.element('thresholdOut').textContent,'-33.75 dBFS');
+ app.element('showEstimatedDb').checked=false;app.element('showEstimatedDb').listeners.change();
+ assert.equal(app.storage.noise_showEstimatedDb,'false');assert.equal(app.element('estimatedPanel').hidden,true);
+ assert.equal(app.element('threshold').value,'55');app.click('stop');assert.equal(app.element('level').textContent,'—');
 });
 
 test('saved choice to hide dB(A) estimate restores when app starts', () => {
@@ -346,15 +326,13 @@ test('saved choice to hide dB(A) estimate restores when app starts', () => {
   assert.equal(app.element('threshold').value, '55');
 });
 
-test('estimate warns when the live noise index is outside tested calibration range', async () => {
-  const app = simulator({ rms: 0.4 });
-  await app.click('start');
-  for (let step = 1; step <= 50; step++) app.frame(step * 140);
-  assert.ok(Number(app.element('level').textContent) > 58.2);
-  assert.match(app.element('estimatedNote').textContent, /extrapolation très incertaine/);
-  app.click('stop');
+test('uncalibrated A level remains dBFS(A) and raw threshold line is not drawn',async()=>{
+ const app=simulator({worklet:true});await app.click('start');await Promise.resolve();await Promise.resolve();
+ app.emitWeighted({type:'level',dbfsA:-35});assert.equal(app.element('level').textContent,-35);
+ assert.equal(app.element('levelUnit').textContent,'dBFS(A)');assert.equal(app.element('thresholdOut').textContent,'-33.75 dBFS');
+ assert.equal(app.element('marker').style.display,'none');assert.match(app.element('alarmBasis').textContent,/Alerte numérique brute/);
+ app.click('stop');
 });
-
 
 test('AudioWorklet A motor starts in parallel without changing the alarm threshold', async () => {
   const app = simulator({ worklet: true });
@@ -388,6 +366,7 @@ async function weightedPair(app,weighted,niosh,raw=-20){
   app.element('nioshValue').value=String(niosh);app.click('saveReference');
   const row=JSON.parse(app.storage.noise_referenceRows).at(-1);
   assert.equal(row.weightedDbfsA,weighted);
+  assert.equal(row.rawDbfs,raw);
   assert.equal(row.method,'continuous-a-v6');
   assert.equal(row.noise,73.3,'raw-energy index from the SAME worklet window, not sparse analyser');
   return begin;
@@ -396,8 +375,9 @@ test('three synchronised A-weighted NIOSH pairs with adequate span/dispersion un
   const app=simulator({worklet:true,rms:0.12});await app.click('start');await Promise.resolve();await Promise.resolve();
   for(let i=0;i<3;i++)await weightedPair(app,-42+i*8,54+i*8);
   app.emitWeighted({type:'level',dbfsA:-30});assert.equal(Number(app.element('weightedEstimate').textContent),66);
+  assert.equal(app.element('levelUnit').textContent,'dB(A)');assert.equal(app.element('level').textContent,66);
   assert.match(app.element('weightedCalibration').textContent,/3\/3/);
-  app.emitWeighted({type:'level',dbfsA:-15});assert.equal(app.element('weightedEstimate').textContent,'—','no extrapolation outside calibration');
+  app.emitWeighted({type:'level',dbfsA:-15});assert.equal(app.element('weightedEstimate').textContent,'—','no extrapolation outside calibration');assert.equal(app.element('levelUnit').textContent,'dBFS(A)');
   assert.equal(app.element('threshold').value,'55');app.click('stop');
 });
 test('three identical levels and inconsistent offsets are rejected',async()=>{
@@ -480,5 +460,38 @@ test('a microphone processing change invalidates live calibrated estimates and o
  for(let i=0;i<10;i++)app.frame(app.time+140);
  app.emitWeighted({type:'level',dbfsA:-30});
  assert.equal(app.element('weightedEstimate').textContent,'—');assert.match(app.element('micProcessing').textContent,/Gain automatique : actif/);assert.equal(app.element('saveReference').disabled,true);assert.match(app.element('measureStatus').textContent,/interrompue/);
+ app.click('stop');
+});
+
+
+test('decibel threshold changes invert the historical mapping exactly and preserve reload preferences',()=>{
+ const app=simulator({storage:{noise_scale:'rms75',noise_threshold:'55',noise_volume:'60'}});
+ assert.equal(app.element('thresholdDb').value,'-33.75');
+ app.element('thresholdDb').value='-45';app.element('thresholdDb').listeners.input();
+ assert.equal(Number(app.storage.noise_threshold),40);assert.equal(app.element('thresholdOut').textContent,'-45 dBFS');
+ const restored=simulator({storage:app.storage});assert.equal(restored.element('thresholdDb').value,'-45');assert.equal(Number(restored.element('volume').value),60);
+});
+
+test('calibrated A threshold requires explicit action, drives alarm, and falls back without erasing raw or A setting',async()=>{
+ const app=simulator({worklet:true,rms:.001});await app.click('start');await Promise.resolve();await Promise.resolve();
+ for(let i=0;i<3;i++)await weightedPair(app,-42+i*8,54+i*8);
+ app.emitWeighted({type:'level',dbfsA:-30});assert.equal(app.element('thresholdOut').textContent,'-33.75 dBFS');
+ app.click('capture');assert.equal(app.element('thresholdOut').textContent,'66 dB(A)');assert.equal(app.element('threshold').value,'55');
+ const stored=app.storage.noise_thresholdA_v61;assert.equal(JSON.parse(stored).db,66);
+ app.element('delay').value='2';for(let i=0;i<20;i++){app.emitWeighted({type:'level',dbfsA:-27});app.frame(app.time+140)}
+ assert.equal(app.element('count').textContent,1);
+ app.frame(app.time+500);assert.equal(app.element('thresholdOut').textContent,'-33.75 dBFS');assert.equal(app.storage.noise_thresholdA_v61,stored);
+ app.element('thresholdDb').value='-45';app.element('thresholdDb').listeners.input();assert.equal(app.storage.noise_thresholdA_v61,stored);assert.equal(Number(app.storage.noise_threshold),40);
+ app.click('stop');const restored=simulator({worklet:true,rms:.001,storage:app.storage});await restored.click('start');await Promise.resolve();await Promise.resolve();restored.emitWeighted({type:'level',dbfsA:-30});assert.equal(restored.element('thresholdOut').textContent,'66 dB(A)');
+ restored.click('useRawThreshold');assert.equal(restored.element('thresholdOut').textContent,'-45 dBFS');assert.equal(restored.storage.noise_thresholdA_v61,'null');restored.click('stop');
+});
+
+test('weighted alarm uses observed windows, rejects discontinuity, and resets history on change of unit',async()=>{
+ const app=simulator({worklet:true,rms:.001});await app.click('start');await Promise.resolve();await Promise.resolve();
+ for(let i=0;i<3;i++)await weightedPair(app,-42+i*8,54+i*8);
+ app.emitWeighted({type:'level',dbfsA:-30});app.click('capture');app.element('delay').value='2';
+ for(let i=0;i<7;i++){app.emitWeighted({type:'level',dbfsA:-27});app.frame(app.time+140)}
+ app.frame(app.time+700);app.emitWeighted({type:'level',dbfsA:-27});app.frame(app.time+140);assert.equal(Number(app.element('count').textContent),0);
+ app.emitWeighted({type:'level',dbfsA:-20});assert.equal(app.element('levelUnit').textContent,'dBFS(A)');assert.equal(app.element('low').textContent,'—');assert.equal(app.element('marker').style.display,'');
  app.click('stop');
 });
